@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+  <title id="title">ContextLint</title><desc id="desc">Keep your AI instructions grounded in your code. Local analysis. Clear evidence. Zero dependencies.</desc>
+  <rect width="1200" height="360" rx="20" fill="#0d1117"/>
+  <g stroke="#202a35" stroke-width="1"><path d="M800 0v360M860 0v360M920 0v360M980 0v360M1040 0v360M1100 0v360M1160 0v360M780 60h420M780 120h420M780 180h420M780 240h420M780 300h420"/></g>
+  <rect x="60" y="51" width="44" height="44" rx="12" fill="#172117" stroke="#a9ef83"/>
+  <path d="M78 63h-5v20h5M86 63h5v20h-5" fill="none" stroke="#a9ef83" stroke-width="2"/>
+  <text x="120" y="82" fill="#edf2f7" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="700">contextlint</text>
+  <text x="60" y="172" fill="#edf2f7" font-family="Segoe UI,Arial,sans-serif" font-size="46" font-weight="600">Keep your AI instructions</text>
+  <text x="60" y="230" fill="#a9ef83" font-family="Segoe UI,Arial,sans-serif" font-size="46" font-weight="600">grounded in your code.</text>
+  <text x="62" y="299" fill="#9ca9ba" font-family="Segoe UI,Arial,sans-serif" font-size="17">Local analysis. Clear evidence. Zero dependencies.</text>
+  <rect x="822" y="88" width="314" height="188" rx="14" fill="#141a23" stroke="#344132"/>
+  <circle cx="845" cy="112" r="4" fill="#a9ef83"/><text x="861" y="117" fill="#9ca9ba" font-family="Consolas,monospace" font-size="12">REFERENCE AUDIT</text>
+  <path d="M844 134h270" stroke="#28313e"/>
+  <text x="845" y="162" fill="#f2c27a" font-family="Consolas,monospace" font-size="14">CL001</text><text x="905" y="162" fill="#edf2f7" font-family="Consolas,monospace" font-size="14">src/auth.ts</text>
+  <text x="845" y="192" fill="#9ca9ba" font-family="Segoe UI,Arial,sans-serif" font-size="13">This path no longer exists.</text>
+  <path d="M847 224h14m-5-5 5 5-5 5" stroke="#a9ef83" fill="none"/>
+  <text x="873" y="229" fill="#a9ef83" font-family="Consolas,monospace" font-size="12">src/security/auth.ts</text>
+  <text x="845" y="254" fill="#9ca9ba" font-family="Segoe UI,Arial,sans-serif" font-size="11">Same filename. Review before updating.</text>
+</svg>

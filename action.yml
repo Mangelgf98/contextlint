@@ -1,0 +1,20 @@
+name: ContextLint
+description: Check that your AI instructions still match your code.
+author: Mangelgf98
+branding:
+  icon: check-square
+  color: green
+inputs:
+  directory:
+    description: Project directory to scan; defaults to the checked-out workspace.
+    required: false
+    default: '.'
+runs:
+  using: composite
+  steps:
+    - name: Audit AI instruction references
+      shell: bash
+      env:
+        CONTEXTLINT_PROJECT: ${{ inputs.directory }}
+        CONTEXTLINT_ACTION: ${{ github.action_path }}
+      run: node "$CONTEXTLINT_ACTION/bin/contextlint.mjs" "$CONTEXTLINT_PROJECT" --format github

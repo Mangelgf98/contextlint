@@ -1,0 +1,9 @@
+{
+  "name": "example-workspace",
+  "private": true,
+  "scripts": {
+    "build": "echo Example build",
+    "test": "echo Example tests",
+    "check": "echo Example checks"
+  }
+}

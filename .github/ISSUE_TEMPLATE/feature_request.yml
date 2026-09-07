@@ -1,0 +1,16 @@
+name: Feature request
+description: Propose a focused improvement.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What workflow problem would this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: examples
+    attributes:
+      label: Example inputs and expected behavior
+      description: Include cases that should not produce a finding.
+    validations:
+      required: true

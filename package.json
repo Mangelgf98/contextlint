@@ -1,0 +1,23 @@
+{
+  "name": "contextlint",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Check that your AI instructions still match your code.",
+  "type": "module",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/Mangelgf98/contextlint.git" },
+  "homepage": "https://github.com/Mangelgf98/contextlint#readme",
+  "bugs": { "url": "https://github.com/Mangelgf98/contextlint/issues" },
+  "funding": { "type": "individual", "url": "https://www.paypal.com/paypalme/Miguelangelgf98" },
+  "engines": { "node": ">=22" },
+  "bin": { "contextlint": "bin/contextlint.mjs" },
+  "exports": "./src/index.mjs",
+  "files": ["bin/", "src/", "README.md", "LICENSE", "SECURITY.md"],
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "test": "node --test",
+    "lint:context": "node bin/contextlint.mjs . --file AGENTS.md",
+    "demo": "node bin/contextlint.mjs examples/demo --format html --output reports/demo.html"
+  },
+  "keywords": ["ai", "agents", "documentation", "static-analysis", "cli"]
+}

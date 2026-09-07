@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ContextLint configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "files": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Exact instruction file paths relative to the project root. No globs." },
+    "ignoreDirectories": { "type": "array", "items": { "type": "string", "minLength": 1, "pattern": "^[^/\\\\]+$" }, "description": "Additional directory basenames to skip during discovery." },
+    "ignore": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["rule", "file", "reference", "reason"],
+        "properties": {
+          "rule": { "enum": ["CL001", "CL002", "CL003"] },
+          "file": { "type": "string", "minLength": 1 },
+          "reference": { "type": "string", "minLength": 1 },
+          "reason": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

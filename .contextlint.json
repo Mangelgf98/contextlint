@@ -1,0 +1,4 @@
+{
+  "$schema": "./contextlint.schema.json",
+  "files": ["AGENTS.md"]
+}

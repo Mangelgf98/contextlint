@@ -1,0 +1,24 @@
+name: Bug report
+description: Report a missed reference, false positive or runtime error.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Include the expected behavior and actual diagnostic.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: Use synthetic files. Never paste secrets, private code or full chat histories.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: ContextLint version, Node.js version and operating system.
+    validations:
+      required: true
