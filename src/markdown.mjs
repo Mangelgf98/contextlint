@@ -49,7 +49,11 @@ function commands(text, line, column, refs, skipped) {
   }
 }
 
-export function extractReferences(source) {
+export function extractReferences(source, { skipFrontmatter = false } = {}) {
+  if (skipFrontmatter) {
+    // Keep source locations intact and exclude YAML before parsing Markdown comments.
+    source = source.replace(/^\uFEFF?---[ \t]*(?=\r?\n)[\s\S]*?\n(?:---|\.\.\.)[ \t]*(?=\r?\n|$)/, header => header.replace(/[^\n]/g, ''));
+  }
   const lines = stripComments(source).split(/\r?\n/);
   const refs = [];
   const skipped = [];

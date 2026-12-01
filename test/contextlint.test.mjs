@@ -154,6 +154,37 @@ test('missing selected file and empty discovery fail explicitly', async t => {
   await assert.rejects(lintProject(root, { files: ['missing.md'] }), /Cannot scan/);
 });
 
+test('discovers skill bundles and resolves each resource from its own skill folder', async t => {
+  const first = '.agents/skills/review/SKILL.md';
+  const second = 'plugins/skills/publish/SKILL.md';
+  const root = await fixture(t, {
+    [first]: '\uFEFF---\r\nname: review\r\ndescription: "Use `metadata.md`"\r\n---\r\nUse `scripts/check.py` and [guide](references/guide.md).\r\nRead `/README.md`.\r\nUse `assets/draft.md`.',
+    [second]: 'Use `scripts/check.py`.\nSee [outside](../../../../outside.md).',
+    '.agents/skills/review/scripts/check.py': '',
+    '.agents/skills/review/references/guide.md': '',
+    'README.md': '',
+    'assets/draft.md': '',
+    'node_modules/unused/SKILL.md': '`ignored.md`',
+  });
+  const report = await lintProject(root);
+  assert.deepEqual(report.files, [first, second]);
+  assert.deepEqual(report.summary, { files: 2, references: 5, findings: 2, suppressed: 0, skipped: 1 });
+  assert.deepEqual(report.diagnostics.map(item => [item.file, item.line, item.column, item.rule, item.evidence]), [
+    [first, 7, 6, 'CL001', '.agents/skills/review/assets/draft.md'],
+    [second, 1, 6, 'CL001', 'plugins/skills/publish/scripts/check.py'],
+  ]);
+  assert.deepEqual((await lintProject(root, { files: [first] })).diagnostics, report.diagnostics.slice(0, 1));
+});
+
+test('filename suggestions retain the first three indexed matches', async t => {
+  const root = await fixture(t, {
+    'AGENTS.md': '`old/guide.md`\n[moved](missing/guide.md)',
+    'd/guide.md': '', 'c/guide.md': '', 'b/guide.md': '', 'a/guide.md': '',
+  });
+  const { diagnostics } = await lintProject(root);
+  assert.deepEqual(diagnostics.map(item => item.candidates), Array(2).fill(['a/guide.md', 'b/guide.md', 'c/guide.md']));
+});
+
 test('does not inspect references outside the project', async t => {
   const root = await fixture(t, { 'AGENTS.md': '`../outside.ts`\n[x](../../outside.md)' });
   const result = await lintProject(root);

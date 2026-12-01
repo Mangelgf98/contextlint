@@ -1,12 +1,12 @@
 # Rules and limits
 
-ContextLint 0.1 checks concrete, static references. It does not infer architectural intent.
+ContextLint checks concrete, static references.
 
 ## CL001: Missing path
 
 Recognizes paths in inline backticks: explicit relative paths, directory paths ending in a slash, dotfiles, Dockerfile, Makefile and common source/document/configuration extensions.
 
-Paths resolve from the selected project root, including when instructions are nested. A leading slash means project root, not the operating-system root. A trailing slash requires a directory. Case sensitivity follows the host filesystem.
+In a file named `SKILL.md`, relative inline paths resolve from the skill folder. For example, `scripts/check.py` in `skills/review/SKILL.md` points to `skills/review/scripts/check.py`. Other instruction documents resolve inline paths from the project root, including nested `AGENTS.md` files. A leading slash always selects the project root. A trailing slash requires a directory. Case sensitivity follows the host filesystem. See the [Agent Skills file reference convention](https://agentskills.io/specification#file-references).
 
 URL schemes, drive-qualified Windows paths, scoped package names, whitespace, template placeholders and glob expressions are not supported as inline paths. Paths with spaces can be checked through Markdown angle-bracket link destinations. Line-number suffixes are not interpreted.
 
@@ -37,6 +37,7 @@ Default document names:
 ```text
 **/AGENTS.md
 **/CLAUDE.md
+**/SKILL.md
 **/.cursorrules
 .github/copilot-instructions.md
 .github/instructions/**/*.instructions.md
@@ -44,6 +45,8 @@ Default document names:
 ```
 
 The patterns above describe discovery; configuration and CLI file arguments take exact paths, not globs.
+
+Skill checks cover the Markdown body. An opening YAML frontmatter block delimited by `---` and closed with `---` or `...` is skipped. Metadata validation and paths embedded in shell arguments are outside these checks.
 
 Default excluded directory basenames: .git, node_modules, .next, .nuxt, .cache, .venv, venv, dist, build, coverage, vendor, reports. Gitignore files are not interpreted. Additional basenames can be configured. Explicitly selected files can be inside an excluded directory, but symbolic links are still rejected.
 

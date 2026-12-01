@@ -9,7 +9,7 @@
 
 <p align="center"><a href="docs/README.es.md">Español</a> · <a href="#quick-start">Quick start</a> · <a href="docs/rules.md">Rules & limits</a> · <a href="CONTRIBUTING.md">Contribute</a> · <a href="https://www.paypal.com/paypalme/Miguelangelgf98">Support the project</a></p>
 
-**ContextLint checks whether the paths, npm scripts and local Markdown links in your AI instructions still exist.** It reports each mismatch with a file, line, explanation and evidence.
+**ContextLint checks whether the paths, npm scripts and local Markdown links in your AI instructions still exist.** It also checks the resources bundled with agent skills. If a `SKILL.md` points to a checklist that moved, the report shows the line to edit and any matching filenames.
 
 Code moves. Scripts change. Instructions get left behind. Run a local audit before starting an AI session, or check instructions in your pull requests.
 
@@ -41,10 +41,10 @@ Requires Node.js 22 or newer. Designed for Windows, macOS and Linux.
 ```sh
 git clone https://github.com/Mangelgf98/contextlint.git
 cd contextlint
-node bin/contextlint.mjs --help
+node bin/contextlint.mjs examples/demo
 ```
 
-No dependency installation is needed. From the cloned tool directory, scan another project:
+The demo prints four intentional findings and exits with code **1**. You can run it repeatedly. To check your own project, pass its directory from the cloned tool directory:
 
 ```sh
 node bin/contextlint.mjs /path/to/your-project
@@ -56,7 +56,7 @@ On Windows, quote paths containing spaces:
 node bin/contextlint.mjs "D:\Projects\My App"
 ```
 
-For a global command, optionally run `npm link` in the tool directory. You can then use `contextlint` from your own project. This first release is distributed through GitHub; it is not published to the npm registry.
+For a global command, optionally run `npm link` in the tool directory. You can then use `contextlint` from your own project. ContextLint releases are distributed through GitHub.
 
 ## Reports
 
@@ -89,19 +89,19 @@ From the tool directory:
 npm run demo
 ```
 
-Open the generated report in the `reports` directory. The fixture intentionally has three findings, so the command exits with code **1**. To run it again, remove your previous generated report or use a different `--output` filename.
+Open `reports/demo.html` to explore the four findings. To save another copy, choose a new `--output` filename.
 
 ## What gets checked
 
 | Rule | Check | Resolution |
 | --- | --- | --- |
-| `CL001` | Concrete paths written in inline code | Relative to the project root |
+| `CL001` | Concrete paths written in inline code | Relative to the folder containing `SKILL.md` for skills, otherwise the project root. A leading slash selects the project root |
 | `CL002` | Simple `npm run NAME` and `npm run-script NAME` commands | Scripts in the nearest ancestor `package.json` |
 | `CL003` | Local Markdown links, images and reference definitions | Relative to the document; a leading slash means project root |
 
 By default, ContextLint discovers:
 
-- `AGENTS.md`, `CLAUDE.md` and `.cursorrules`, including nested directories.
+- `AGENTS.md`, `CLAUDE.md`, `SKILL.md` and `.cursorrules`, including nested directories.
 - The root GitHub Copilot instruction file.
 - `.mdc` files under the root Cursor rules directory.
 - `.instructions.md` files under the root GitHub instructions directory.
@@ -133,7 +133,7 @@ File lists and exception fields use exact matches, not globs. Use forward slashe
 
 ## GitHub Actions
 
-The repository includes a reusable composite action. Pin the ContextLint action to a reviewed commit SHA in production. The example uses the initial release tag for readability.
+The repository includes a reusable composite action. Pin the ContextLint action to a reviewed commit SHA in production. The example uses the release tag for readability.
 
 ```yaml
 name: AI instruction audit
@@ -151,7 +151,7 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - uses: Mangelgf98/contextlint@v0.1.0
+      - uses: Mangelgf98/contextlint@v0.2.0
 ```
 
 The action accepts a `directory` input, defaulting to the checked-out workspace. Configure document selection through the project's JSON configuration. Findings produce warnings on the referenced lines and fail the step.

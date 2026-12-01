@@ -17,7 +17,7 @@ Usage: contextlint [directory] [options]
   --version, -v      Show the version
 
 Existing output files are never overwritten. Use a new report filename.
-Defaults: AGENTS.md, CLAUDE.md, .cursorrules and supported IDE instruction files.
+Defaults: AGENTS.md, CLAUDE.md, SKILL.md, .cursorrules and supported IDE instruction files.
 Exit codes: 0 = supported checks passed; 1 = findings; 2 = usage or scan error.
 Documentation: https://github.com/Mangelgf98/contextlint
 `;

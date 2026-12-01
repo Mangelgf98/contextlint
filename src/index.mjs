@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { extractReferences } from './markdown.mjs';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 export const RULES = Object.freeze({
   CL001: { title: 'Missing path', description: 'A concrete inline path does not exist.' },
   CL002: { title: 'Missing npm script', description: 'A documented npm script is not declared in the nearest package.json.' },
@@ -90,7 +90,7 @@ async function inventory(root, ignoreDirectories) {
 
 function isContextFile(file) {
   const name = path.posix.basename(file);
-  return ['AGENTS.md', 'CLAUDE.md', '.cursorrules'].includes(name) || file === '.github/copilot-instructions.md' || /^\.cursor\/rules\/.+\.mdc$/.test(file) || /^\.github\/instructions\/.+\.instructions\.md$/.test(file);
+  return ['AGENTS.md', 'CLAUDE.md', 'SKILL.md', '.cursorrules'].includes(name) || file === '.github/copilot-instructions.md' || /^\.cursor\/rules\/.+\.mdc$/.test(file) || /^\.github\/instructions\/.+\.instructions\.md$/.test(file);
 }
 
 function linkPath(value) {
@@ -100,9 +100,15 @@ function linkPath(value) {
   try { return decodeURIComponent(target); } catch { return target; }
 }
 
-function suggestions(reference, files) {
-  const name = path.posix.basename(reference.replaceAll('\\', '/').replace(/\/$/, ''));
-  return files.filter(file => path.posix.basename(file) === name).slice(0, 3);
+function indexCandidates(files) {
+  const index = new Map();
+  for (const file of files) {
+    const name = path.posix.basename(file);
+    const candidates = index.get(name);
+    if (!candidates) index.set(name, [file]);
+    else if (candidates.length < 3) candidates.push(file);
+  }
+  return index;
 }
 
 export async function lintProject(directory = '.', options = {}) {
@@ -120,6 +126,7 @@ export async function lintProject(directory = '.', options = {}) {
   const suppressed = [];
   const skipped = [...listing.skipped];
   const packages = new Map();
+  let candidatesByName;
   const checkedFiles = [];
   let references = 0;
   async function nearestPackage(document) {
@@ -148,7 +155,8 @@ export async function lintProject(directory = '.', options = {}) {
     const status = await safePath(root, absolute);
     if (status !== 'exists') throw new ContextLintError(`Cannot scan ${file}: ${status}. Instruction files must be inside the project without symbolic links.`);
     const source = await readLimited(absolute, file);
-    const extracted = extractReferences(source);
+    const isSkill = path.basename(absolute) === 'SKILL.md';
+    const extracted = extractReferences(source, { skipFrontmatter: isSkill });
     skipped.push(...extracted.skipped.map(item => ({ file, ...item })));
     checkedFiles.push(file);
     for (const ref of extracted.refs) {
@@ -165,9 +173,9 @@ export async function lintProject(directory = '.', options = {}) {
         const value = ref.kind === 'link' ? linkPath(ref.value) : ref.value;
         if (value === null) continue;
         if (value.includes('\0')) { skipped.push({ file, line: ref.line, reference: ref.value, reason: 'Invalid path contains a null byte.' }); continue; }
-        // Inline paths describe the project; Markdown links are document-relative.
         const normalized = value.replaceAll('\\', '/');
-        const base = ref.kind === 'link' && !normalized.startsWith('/') ? path.dirname(absolute) : root;
+        const documentRelative = (isSkill || ref.kind === 'link') && !normalized.startsWith('/');
+        const base = documentRelative ? path.dirname(absolute) : root;
         const target = path.resolve(base, normalized.replace(/^\/+/, ''));
         const targetStatus = await safePath(root, target);
         if (targetStatus === 'outside' || targetStatus === 'symlink') { skipped.push({ file, line: ref.line, reference: ref.value, reason: targetStatus === 'outside' ? 'Reference resolves outside the project.' : 'Reference crosses a symbolic link.' }); continue; }
@@ -175,7 +183,8 @@ export async function lintProject(directory = '.', options = {}) {
         let missing = targetStatus === 'missing';
         if (!missing && normalized.endsWith('/')) missing = !(await fs.stat(target)).isDirectory();
         if (missing) {
-          const candidates = suggestions(normalized, listing.files);
+          candidatesByName ??= indexCandidates(listing.files);
+          const candidates = [...(candidatesByName.get(path.posix.basename(normalized)) ?? [])];
           diagnostic = {
             rule: ref.kind === 'link' ? 'CL003' : 'CL001',
             message: ref.kind === 'link' ? `Local link "${ref.value}" has no existing destination.` : `Path "${ref.value}" does not exist${normalized.endsWith('/') ? ' as a directory' : ''}.`,

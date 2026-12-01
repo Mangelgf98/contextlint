@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 - 2026-12-02
+
+- Discover `SKILL.md` files and check bundled resource paths from each skill's folder.
+- Preserve diagnostic line numbers while skipping skill YAML frontmatter.
+- Index same-filename suggestions once per scan that encounters missing paths.
+- Include a broken skill reference in the terminal and HTML demos.
+
 ## 0.1.0 - 2026-09-07
 
 Initial experimental release.

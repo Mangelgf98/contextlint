@@ -13,10 +13,10 @@ Necesitas Node.js 22 o superior y Git para clonar el repositorio.
 ```sh
 git clone https://github.com/Mangelgf98/contextlint.git
 cd contextlint
-node bin/contextlint.mjs --help
+node bin/contextlint.mjs examples/demo
 ```
 
-Desde la carpeta de ContextLint, analiza tu proyecto:
+La demo muestra cuatro avisos intencionados y termina con código **1**. Puedes repetirla las veces que quieras. Para analizar tu propio proyecto desde la carpeta de ContextLint, pasa su ruta al comando.
 
 ```powershell
 node bin/contextlint.mjs "D:\Proyectos\Mi App"
@@ -38,11 +38,11 @@ El archivo de salida se crea únicamente cuando lo solicitas. No se sobrescriben
 
 | Regla | Comprobación |
 | --- | --- |
-| CL001 | Rutas concretas entre comillas invertidas, respecto a la raíz del proyecto |
+| CL001 | Rutas concretas entre comillas invertidas. En un `SKILL.md` se buscan desde la carpeta de la skill. En los demás documentos, desde la raíz del proyecto |
 | CL002 | Comandos simples de scripts npm, respecto al package.json más cercano al documento |
 | CL003 | Enlaces locales de Markdown, respecto a la ubicación del documento |
 
-Descubre automáticamente instrucciones AGENTS, CLAUDE y determinados archivos de reglas de editores. Puedes seleccionar documentos concretos mediante `--file` o la configuración JSON.
+Descubre automáticamente archivos `AGENTS.md`, `CLAUDE.md`, `SKILL.md` y determinadas reglas de editores. Por ejemplo, si una skill menciona `references/guia.md`, ContextLint busca ese recurso junto a su `SKILL.md`. Una ruta que empieza por `/` se comprueba desde la raíz del proyecto. Puedes seleccionar documentos concretos mediante `--file` o la configuración JSON.
 
 No comprueba el significado completo de las instrucciones, enlaces externos, anclas de encabezados ni seguridad del código. Los avisos ofrecen evidencias para revisar; las coincidencias de nombres de archivo son sugerencias, no correcciones automáticas.
 
